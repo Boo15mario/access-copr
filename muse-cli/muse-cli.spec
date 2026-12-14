@@ -1,0 +1,112 @@
+Name:           muse-cli
+Version:        0.3.33
+Release:        1%{?dist}
+Summary:        Command-line client for your personal muse.ai AI agent
+
+# muse-cli itself is MIT (upstream LICENSE). This package bundles its
+# full Python dependency closure as upstream wheels under a private
+# directory, so the bundled projects' licences apply too:
+#   muse-cli 0.3.33        MIT
+#   curl_cffi 0.17.1       MIT
+#   noiseprotocol 0.3.1    MIT
+#   cffi 2.1.1             MIT-0
+#   protobuf 7.37.0        BSD-3-Clause
+#   pycparser 3.12         BSD-3-Clause
+#   cryptography 51.0.1    Apache-2.0 OR BSD-3-Clause
+#   certifi 2026.11.20     MPL-2.0
+License:        MIT AND MIT-0 AND BSD-3-Clause AND MPL-2.0 AND (Apache-2.0 OR BSD-3-Clause)
+URL:            https://github.com/nikships/muse-cli
+
+# Vendored upstream wheels (PyPI). The COPR builders have no network,
+# so the full dependency closure is shipped as SRPM sources and
+# installed offline in %%install. sha256 of each wheel, as published
+# by PyPI and verified locally:
+#   muse_cli-0.3.33-py3-none-any.whl
+#     15496dfad190a4f799f221f0a0a42f674c8f83de34d40e9576e58290f83cc50f
+#   curl_cffi-0.17.1-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+#     1772943383feef3e9d3234c0f7955a7a03de8ccf4b9d765a61d03fa3918bd232
+#   noiseprotocol-0.3.1-py3-none-any.whl
+#     2e1a603a38439636cf0ffd8b3e8b12cee27d368a28b41be7dbe568b2abb23111
+#   protobuf-7.37.0-cp310-abi3-manylinux2014_x86_64.whl
+#     b711b8fea9ed92527a2239b1fc22b6f70a05ef1d58ff602d4698e35f10b271c7
+#   cryptography-51.0.1-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+#     aed7bd2c5880af4e8dca50e56433c2f796a024fd6320f6eec904e228fccecae9
+#   cffi-2.1.1-cp315-cp315-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+#     aeae0e330c9f6acd681f647d46cefd30c29f93e3392882e792e82080c9691399
+#   pycparser-3.12-py3-none-any.whl
+#     a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e
+#   certifi-2026.11.20-py3-none-any.whl
+#     7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f
+Source0:        muse_cli-0.3.33-py3-none-any.whl
+Source1:        curl_cffi-0.17.1-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+Source2:        noiseprotocol-0.3.1-py3-none-any.whl
+Source3:        protobuf-7.37.0-cp310-abi3-manylinux2014_x86_64.whl
+Source4:        cryptography-51.0.1-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+Source5:        cffi-2.1.1-cp315-cp315-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+Source6:        pycparser-3.12-py3-none-any.whl
+Source7:        certifi-2026.11.20-py3-none-any.whl
+Source8:        muse-cli.sh
+
+# The bundled wheels are built for the Fedora 45 system Python (3.15):
+# the cffi wheel is a cp315 wheel and the rest are abi3 or pure wheels.
+BuildRequires:  python3-pip
+Requires:       python(abi) = 3.15
+
+# The payload is prebuilt upstream binaries plus Python sources under
+# a private directory; there is nothing to debuginfo.
+%global debug_package %{nil}
+
+%description
+muse-cli is a community-built command-line client for a personal
+muse.ai AI agent: chat from the terminal, automate it with scripts,
+and manage side chats, feed, goals, ideas, and sessions without
+opening a browser. It is an unofficial client (by Nik, on GitHub as
+nikships/muse-cli) and is not a Meta product.
+
+This package bundles muse-cli 0.3.33 and its Python dependency
+closure (curl-cffi, noiseprotocol, protobuf, cryptography, cffi,
+pycparser, certifi) from the upstream PyPI wheels into the private
+directory /usr/lib/muse-cli, with /usr/bin/muse-cli as the launcher.
+The optional voice-call extra is not included. Without Bun installed,
+muse-cli opens its plain line-by-line chat, which is the mode Access
+OS targets (it works well with screen readers).
+
+Log in once before use, e.g. with a Firefox profile that is signed in
+at muse.ai:
+
+  muse-cli auth export
+  muse-cli status
+
+This package is built for Access OS, a Fedora Remix. It is not
+provided or supported by the Fedora Project.
+
+%prep
+# Sources are prebuilt wheels; nothing to unpack.
+
+%build
+# Nothing to build.
+
+%install
+install -d %{buildroot}%{_prefix}/lib/muse-cli
+%{__python3} -m pip install --no-index --no-cache-dir --no-deps \
+    --target %{buildroot}%{_prefix}/lib/muse-cli \
+    %{SOURCE0} %{SOURCE1} %{SOURCE2} %{SOURCE3} \
+    %{SOURCE4} %{SOURCE5} %{SOURCE6} %{SOURCE7}
+# pip drops console-script shims for the wheels into <target>/bin;
+# the package ships its own launcher instead.
+rm -rf %{buildroot}%{_prefix}/lib/muse-cli/bin
+install -d %{buildroot}%{_bindir}
+install -p -m 0755 %{SOURCE8} %{buildroot}%{_bindir}/muse-cli
+
+%files
+%{_bindir}/muse-cli
+%{_prefix}/lib/muse-cli/
+
+%changelog
+* Mon Dec 14 2026 Alek Don Balaberda <alek@boo15mario.com> - 0.3.33-1
+- Initial package of muse-cli 0.3.33 for the Access OS COPR.
+  Bundled private-directory install under /usr/lib/muse-cli from the
+  upstream PyPI wheels (dependency closure: curl-cffi 0.17.1,
+  noiseprotocol 0.3.1, protobuf 7.37.0, cryptography 51.0.1,
+  cffi 2.1.1 (cp315), pycparser 3.12, certifi 2026.11.20); wheel
+  sha256 sums are recorded in the spec header. Voice extra excluded.
