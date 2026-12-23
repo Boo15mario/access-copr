@@ -57,6 +57,7 @@ BuildRequires:  wasmedge-devel
 Recommends:     xorg-x11-server-Xwayland%{?_isa}
 
 Requires:       %{name}-config-libs%{?_isa} = %{version}-%{release}
+Requires:       xorg-x11-server-Xwayland
 
 %description
 miracle-wm is a Wayland compositor based on Mir. It features a tiling window
@@ -141,6 +142,8 @@ This package provides additional tools useful for debugging %{name}.
 - Point URL at the renamed upstream org (miracle-wm-org)
 - Drop the /usr/share/miracle-wm %files entry: the 0.13.0 release tarball
   ships no shaders/ directory, so that directory is no longer installed
+- Add Requires: xorg-x11-server-Xwayland: Mir 2.29 refuses to start
+  without Xwayland present (found in the Dec 22-23 VM session test)
 
 * Mon Sep 21 2026 Neal Gompa <ngompa@fedoraproject.org> - 0.11.0-1
 - Update to 0.11.0
