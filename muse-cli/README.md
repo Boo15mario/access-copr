@@ -4,7 +4,7 @@ Packaging record for the `muse-cli` RPM in the COPR project
 [boo15mario/access-os](https://copr.fedorainfracloud.org/coprs/boo15mario/access-os/),
 built for `fedora-45-x86_64`.
 
-- Package: **muse-cli 0.3.33-1.fc45** (x86_64)
+- Package: **muse-cli 0.3.39-1.fc45** (x86_64)
 - Upstream: https://github.com/nikships/muse-cli (PyPI: `muse-cli`),
   a community-built command-line client for a personal muse.ai agent.
   MIT licensed. The optional voice-call extra is not packaged.
@@ -25,7 +25,7 @@ sha256 sums:
 
 | Wheel | sha256 |
 |---|---|
-| muse_cli-0.3.33-py3-none-any.whl | 15496dfad190a4f799f221f0a0a42f674c8f83de34d40e9576e58290f83cc50f |
+| muse_cli-0.3.39-py3-none-any.whl | a7f1f012469b4cb40680054c5a903161bd06139395d5e7cd55e8dafb7aedc517 |
 | curl_cffi-0.17.1-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl | 1772943383feef3e9d3234c0f7955a7a03de8ccf4b9d765a61d03fa3918bd232 |
 | noiseprotocol-0.3.1-py3-none-any.whl | 2e1a603a38439636cf0ffd8b3e8b12cee27d368a28b41be7dbe568b2abb23111 |
 | protobuf-7.37.0-cp310-abi3-manylinux2014_x86_64.whl | b711b8fea9ed92527a2239b1fc22b6f70a05ef1d58ff602d4698e35f10b271c7 |
@@ -42,10 +42,10 @@ wheel is used (the abi3 wheels cover the rest of the closure on 3.15).
 Following the established Access OS packaging route, the SRPM is
 built locally in a Fedora 45 chroot (`rpmbuild -bs` plus a local
 `rpmbuild -ba` sanity build and an install test: `muse-cli --version`
-prints `muse-cli 0.3.33`), then submitted with:
+prints `muse-cli 0.3.39`), then submitted with:
 
 ```
-copr-cli build -r fedora-45-x86_64 boo15mario/access-os muse-cli-0.3.33-1.fc45.src.rpm
+copr-cli build -r fedora-45-x86_64 boo15mario/access-os muse-cli-0.3.39-1.fc45.src.rpm
 ```
 
 The `.copr/Makefile` in this folder provides the equivalent make_srpm
