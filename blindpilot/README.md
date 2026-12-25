@@ -4,8 +4,10 @@ Packaging record for the `blindpilot` RPM in the COPR project
 [boo15mario/access-os](https://copr.fedorainfracloud.org/coprs/boo15mario/access-os/),
 built for `fedora-45-x86_64`.
 
-- Package: **blindpilot 0.71.0-1.fc45** (x86_64)
-- COPR build: **11520096** (succeeded)
+- Package: **blindpilot 0.71.0-2.fc45** (x86_64)
+- COPR build: **11594317** (succeeded, Dec 25, 2026)
+- Supersedes 0.71.0-1 (build 11520096, Dec 16, 2026; that build was
+  deleted from COPR on Dec 25, 2026 — see the -2 note below)
 - Upstream: https://github.com/serrebidev/BlindPilot — a
   screen-reader-first desktop front end for AI coding agents
   (Claude Code, Codex, Muse Code and others), a fork of Claude
@@ -49,8 +51,29 @@ no missing libraries, and the app launches headless under Xvfb and
 creates its first-run config), then submitted with:
 
 ```
-copr-cli build -r fedora-45-x86_64 boo15mario/access-os blindpilot-0.71.0-1.fc45.src.rpm
+copr-cli build -r fedora-45-x86_64 boo15mario/access-os blindpilot-0.71.0-2.fc45.src.rpm
 ```
+
+## The 0.71.0-2 fix (Dec 25, 2026)
+
+The -1 package advertised 518 auto-generated Provides for the
+private libraries inside `/usr/lib/blindpilot/_internal` (including
+`libcap.so.2()(64bit)` and `libselinux.so.1()(64bit)`). Because this
+project's repo is enabled in every COPR buildroot, dnf's solve
+treated the real system libraries as already provided, never
+installed them, and `rpmbuild` failed loading `libcap.so.2` in the
+buildsrpm phase — every fedora-45 build in the project failed this
+way from Dec 18 to Dec 25, 2026. The -2 spec filters both Provides
+and Requires generation for the private directory
+(`__provides_exclude_from` / `__requires_exclude_from`); the bundle
+is self-contained and its Requires were only ever self-satisfied by
+the bogus Provides. Verified on the rebuilt RPM: Provides dropped
+518 → 4 and Requires 284 → 6, with zero bundled sonames in either,
+and the payload file list is byte-identical to -1. The published
+repo metadata for -2 confirms the same. Republishing required
+deleting the -1 build (11520096) first: its repo copy kept
+poisoning buildroots, and the first -2 submission (11594310)
+failed on exactly that before the deletion.
 
 The `.copr/Makefile` in this folder provides the equivalent
 make_srpm entry point for completeness; an SCM build from this repo
