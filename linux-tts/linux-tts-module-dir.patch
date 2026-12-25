@@ -1,0 +1,11 @@
+--- a/meson.build
++++ b/meson.build
+@@ -14,7 +14,7 @@
+ math = cc.find_library('m')
+ threads = dependency('threads')
+ 
+-module_dir = get_option('prefix') / 'lib' / 'speech-dispatcher-modules'
++module_dir = get_option('prefix') / get_option('libdir') / 'speech-dispatcher-modules'
+ conf_dir = get_option('sysconfdir') / 'speech-dispatcher' / 'modules'
+ # the text normalization helper (below); project arguments must come before
+ # the first target (the speechd_module fallback)
