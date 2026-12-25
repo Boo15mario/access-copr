@@ -1,5 +1,5 @@
 Name:           codex-cli
-Version:        0.179.0
+Version:        0.180.0
 Release:        1%{?dist}
 Summary:        OpenAI Codex CLI — a local coding agent from OpenAI
 
@@ -11,12 +11,12 @@ URL:            https://github.com/openai/codex
 # so the packages are shipped as SRPM sources and installed offline
 # in %%install. sha256 of each tarball, as downloaded from the npm
 # registry and verified locally:
-#   codex-0.179.0.tgz (@openai/codex, the Node launcher package)
-#     5d4c949982396e7cdab06646913bd7b45349021d533658bc35adb5c0ab638363
-#   codex-0.179.0-linux-x64.tgz (@openai/codex-linux-x64, native binary)
-#     d30846a4ec4cf6176887936b204af7cf2125c06869958194856a4cc5d08e4810
-Source0:        codex-0.179.0.tgz
-Source1:        codex-0.179.0-linux-x64.tgz
+#   codex-0.180.0.tgz (@openai/codex, the Node launcher package)
+#     e901cbeba1224d545f653b84c7e15c105f0d20e249834c0ab6e525b0cbac6524
+#   codex-0.180.0-linux-x64.tgz (@openai/codex-linux-x64, native binary)
+#     237ce4730665925c4d49d870daf3a26605a24fdc60987abc939c47085ab44571
+Source0:        codex-0.180.0.tgz
+Source1:        codex-0.180.0-linux-x64.tgz
 Source2:        codex.sh
 
 ExclusiveArch:  x86_64
@@ -42,7 +42,7 @@ computer: it can read, change, and run code in a directory you choose,
 working with your existing tools and sign-in.
 
 This package bundles the upstream npm distribution of Codex CLI
-0.179.0 for linux-x64 — the @openai/codex Node launcher plus the
+0.180.0 for linux-x64 — the @openai/codex Node launcher plus the
 @openai/codex-linux-x64 native binary package — into the private
 directory /usr/lib/codex-cli, with /usr/bin/codex as the launcher.
 No network is used at install time.
@@ -75,6 +75,9 @@ install -p -m 0755 %{SOURCE2} %{buildroot}%{_bindir}/codex
 %{_prefix}/lib/codex-cli/
 
 %changelog
+* Fri Dec 25 2026 Boo15mario <boo15mario@users.noreply.github.com> - 0.180.0-1
+- Update to upstream 0.180.0; refresh npm source names and SHA256 sums.
+
 * Thu Dec 18 2026 Alek Don Balaberda <alek@boo15mario.com> - 0.179.0-1
 - Initial package of Codex CLI 0.179.0 for the Access OS COPR.
   Bundled private-directory install under /usr/lib/codex-cli from
