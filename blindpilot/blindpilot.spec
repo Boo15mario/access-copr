@@ -1,6 +1,6 @@
 Name:           blindpilot
 Version:        0.71.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Screen-reader-first desktop front end for AI coding agents
 
 # BlindPilot itself is MIT (upstream LICENSE, shipped as %%license).
@@ -31,6 +31,31 @@ ExclusiveArch:  x86_64
 # The payload is a prebuilt upstream binary bundle under a private
 # directory; there is nothing to debuginfo.
 %global debug_package %{nil}
+
+# The bundle's _internal libraries are private copies loaded by the
+# PyInstaller runtime itself; they must NOT be advertised as package
+# Provides. In -1 they were (514 auto-generated soname Provides,
+# including libselinux.so.1 and libcap.so.2), which let dnf treat
+# other packages' requirements on the real system libraries as
+# already satisfied -- that omission broke the Access OS Build 11
+# KIWI bootstrap (scriptlets died loading libselinux.so.1). Exclude
+# the whole private directory from Provides generation.
+%global __provides_exclude_from ^/usr/lib/blindpilot/.*$
+#
+# Companion (same mechanism, required for the fix to leave an
+# installable package): the bundle's binaries also auto-generate
+# Requires on those same private sonames (wxWidgets 3.3, bundled
+# scipy OpenBLAS, libpulsecommon, version symbols of the bundled
+# libFLAC/libjpeg/...). In -1 those Requires were self-satisfied by
+# the package's own bogus Provides; with Provides filtered, nothing
+# provides them (Fedora 45 ships wxWidgets 3.2, not 3.3) and the
+# package cannot install at all -- verified: dnf rejects -2 with 24
+# unsatisfiable soname Requires, all of them bundle-private. The
+# bundle is self-contained by design (PyInstaller loads _internal
+# itself; -1 installed with zero additional packages), so Requires
+# generation is excluded for the same directory. The only remaining
+# Requires are the launcher script's /usr/bin/sh and rpmlib deps.
+%global __requires_exclude_from ^/usr/lib/blindpilot/.*$
 
 %description
 BlindPilot is a screen-reader-first desktop application for driving
@@ -85,6 +110,18 @@ install -p -m 0644 %{SOURCE4} %{buildroot}%{_licensedir}/%{name}/LICENSE
 %{_datadir}/pixmaps/blindpilot.png
 
 %changelog
+* Sat Dec 19 2026 Alek Don Balaberda <alek@boo15mario.com> - 0.71.0-2
+- Exclude the private bundle directory (/usr/lib/blindpilot) from
+  automatic Provides generation. The -1 package advertised 514
+  bundled sonames (including libselinux.so.1 and libcap.so.2) as
+  Provides, which masked the real system libraries in dnf solves
+  and broke the Access OS Build 11 KIWI bootstrap. Also exclude
+  the same directory from automatic Requires generation: those
+  Requires (wxWidgets 3.3 and other bundle-private sonames) were
+  only ever self-satisfied by the bogus Provides, and the bundle
+  is self-contained by design. Payload files are unchanged
+  from -1.
+
 * Wed Dec 16 2026 Alek Don Balaberda <alek@boo15mario.com> - 0.71.0-1
 - Initial package of BlindPilot 0.71.0 for the Access OS COPR.
   Bundled private-directory install under /usr/lib/blindpilot from
