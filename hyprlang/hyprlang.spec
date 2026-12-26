@@ -1,7 +1,7 @@
 
 Name:           hyprlang
 Version:        0.6.8
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        The hypr configuration language library
 License:        BSD-3-Clause
 URL:            https://github.com/hyprwm/hyprlang
@@ -48,6 +48,12 @@ Development files for hyprlang.
 %{_libdir}/pkgconfig/hyprlang.pc
 
 %changelog
+* Sat Dec 26 2026 Boo15mario <boo15mario@users.noreply.github.com> - 0.6.8-2
+- Rebuild against our own hyprutils 0.14.5. The -1 build ran in
+  parallel with the hyprutils build, so its buildroot resolved
+  hyprutils-devel from Fedora (0.7.1, libhyprutils.so.6) and the
+  resulting binary could not be installed alongside our stack.
+
 * Sat Dec 26 2026 Boo15mario <boo15mario@users.noreply.github.com> - 0.6.8-1
 - Initial package of hyprlang 0.6.8 for the Access OS COPR
   (Hyprland stack packaged by Boo15mario; spec adapted from
