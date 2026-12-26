@@ -1,13 +1,13 @@
 %global audiocpp_ver 0.9.8
 
 Name:           linux-tts
-Version:        0.1.2
+Version:        0.1.3
 Release:        1%{?dist}
 Summary:        Speech Dispatcher module for audio.cpp voices (Kokoro, Piper GGUF, Pocket, …)
 
 License:        GPL-3.0-or-later
 URL:            https://github.com/gtubolcev/linux-tts
-Source0:        linux-tts-0.1.2.tar.xz
+Source0:        linux-tts-0.1.3.tar.xz
 
 # Fedora installs Speech Dispatcher modules in %%{_libdir}, not
 # %%{_prefix}/lib: use libdir for the module directory.
@@ -79,10 +79,10 @@ or select the "audiocpp" synthesizer in Orca's voice settings. The
 distribution's default module is not changed by installing this
 package.
 
-The other engines of upstream linux-tts (sherpa-onnx, Vosk, the ONNX
-Kokoro and TeraTTS modules, Silero) are not built here: the
-sherpa-onnx path needs upstream's private ONNX Runtime build, which
-is not part of the v0.1.2 release binaries.
+Upstream removed the standalone sherpa-onnx, Vosk, ONNX-Kokoro,
+TeraTTS and Silero modules in v0.1.3; none were built here before.
+The Kokoro and TeraTTS frontends within sd_audiocpp remain enabled
+through the espeak-ng and json-glib build dependencies.
 
 %package kokoro-data
 Summary:        Phoneme data of the Kokoro voices for linux-tts
@@ -116,12 +116,7 @@ is what upstream builds from the same sources.
 export PKG_CONFIG_PATH=%{_libdir}/linux-tts/pkgconfig:%{_libdir}/linux-tts/espeak-ng/lib/pkgconfig
 # Only the audio.cpp engine (see %%description); the Russian text
 # normalizer rn is built in (libpcre2), zyphra-textnorm is dlopen'ed.
-%meson -Daudiocpp=enabled \
-       -Dsherpa=disabled \
-       -Dvosk=disabled \
-       -Dkokoro=disabled \
-       -Dteratts=disabled \
-       -Dsilero=disabled
+%meson -Daudiocpp=enabled
 %meson_build
 
 %install
@@ -154,6 +149,10 @@ rm -f %{buildroot}%{_libdir}/linux-tts/libespeak-guard.so \
 %{_libdir}/linux-tts/liblinux-tts-text.so.0*
 
 %changelog
+* Sat Dec 26 2026 Boo15mario <boo15mario@users.noreply.github.com> - 0.1.3-1
+- Update to upstream v0.1.3 and remove obsolete standalone engine options
+- Preserve the audio.cpp module, Kokoro data and private text pipeline
+
 * Thu Dec 24 2026 Boo15mario <boo15mario@users.noreply.github.com> - 0.1.2-1
 - Initial Fedora packaging of linux-tts: the sd_audiocpp module only
   (the engine whose pipeline is proven on Fedora), built from the
