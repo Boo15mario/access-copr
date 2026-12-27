@@ -1,21 +1,18 @@
 # miracle-wm
 
-Packaging for [miracle-wm](https://github.com/miracle-wm-org/miracle-wm), the
-tiling Wayland compositor the Access OS WM edition is built on.
+Fedora packaging for https://github.com/miracle-wm-org/miracle-wm.
+The package of record lives on the miracle-wm-0.13-stage branch, not main.
 
-This folder stages the bump from Fedora 45's miracle-wm 0.11.0 to upstream
-**0.13.0** (released 2026-12-21). It is based on Fedora's own f45 spec with
-three changes:
+Updated from 0.13.0 to 0.13.1 (released 2026-12-27).
+Upstream tag commit: d9af3ef2f0697c74f5ad3a3d03947645c54ee7c2.
+Existing dependencies, build options and checks are unchanged.
 
-- Version bumped to 0.13.0.
-- The 0.11.0 backport patch is dropped — the fix is in the upstream release.
-- URL points at the renamed upstream org (`miracle-wm-org`).
-
-The source tarball is NOT committed (per this repo's pattern). Fetch it with:
+Source tarballs are not committed. Fetch with:
 
     spectool -g miracle-wm.spec
 
-`miracle-wm-0.13.0.tar.gz` sha256:
-`911cf1bc36436762e8312300921429248d02b6ce4bbd442558b1e0c4c2fb8797`
+miracle-wm-0.13.1.tar.gz SHA256:
+ad6006a95b13cb29929d247a1c4104557af442279a74cc949cf67ba05cb96a95
 
-Status: **staged for review — not submitted to COPR, not published.**
+Status: version bump committed; COPR build/publication of 0.13.1 is not yet verified.
+The previously published Fedora 45 package is 0.13.0-1.fc45.

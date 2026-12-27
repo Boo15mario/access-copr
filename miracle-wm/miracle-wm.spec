@@ -10,7 +10,7 @@
 %endif
 
 Name:           miracle-wm
-Version:        0.13.0
+Version:        0.13.1
 Release:        1%{?dist}
 Summary:        A tiling Wayland compositor based on Mir
 
@@ -136,6 +136,10 @@ This package provides additional tools useful for debugging %{name}.
 
 
 %changelog
+* Sun Dec 27 2026 Boo15mario <alek@boo15mario.com> - 0.13.1-1
+- Update to 0.13.1; keep fullscreen windows fullscreen after workspace switching
+- Preserve existing dependencies, build options and checks
+
 * Tue Dec 22 2026 Boo15mario <alek@boo15mario.com> - 0.13.0-1
 - Update to 0.13.0 for the Access OS WM edition (staged, not yet submitted)
 - Drop the 0.11.0 backport patch; the fix is in the upstream 0.13.0 release
