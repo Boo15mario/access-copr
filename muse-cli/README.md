@@ -25,7 +25,7 @@ sha256 sums:
 
 | Wheel | sha256 |
 |---|---|
-| muse_cli-0.3.39-py3-none-any.whl | a7f1f012469b4cb40680054c5a903161bd06139395d5e7cd55e8dafb7aedc517 |
+| muse_cli-0.3.41-py3-none-any.whl | 36807d42e60494b6f59432c9753e36523358591dc777e311f188119ed292e1f4 |
 | curl_cffi-0.18.0-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl | bda5a6b4c6f78a877ae9642556f506f8d88cbf073c58eb8b471891a35406f236 |
 | noiseprotocol-0.3.1-py3-none-any.whl | 2e1a603a38439636cf0ffd8b3e8b12cee27d368a28b41be7dbe568b2abb23111 |
 | protobuf-7.37.0-cp310-abi3-manylinux2014_x86_64.whl | b711b8fea9ed92527a2239b1fc22b6f70a05ef1d58ff602d4698e35f10b271c7 |
