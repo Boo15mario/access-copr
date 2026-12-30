@@ -35,7 +35,23 @@ CMAKE_INSTALL_LIBDIR, without which it landed in /usr/lib instead of
 
 ## Verification
 
-Publication is proven from the public COPR repository (repodata +
-downloaded RPM payload), never from build success alone; the build
-id and payload hashes are recorded here after the first published
-build lands.
+Published: COPR build **11612116** (fedora-45-x86_64 only) succeeded
+2026-12-29. The first submission (build 11612111, all chroots)
+failed on fedora-43/44: those chroots have no hyprland-devel — this
+project's Hyprland stack is built for fedora-45 only — so the
+package is submitted for the fedora-45-x86_64 chroot, which is also
+the only one the Fedora WM image consumes.
+
+Publication proven from the public repository, not from build
+success: the fedora-45-x86_64 repodata lists
+`hypr-access-announcer-0.1.0-1.fc45.x86_64.rpm` with sha256
+`fcbe424e1dcf4846ed3032032139462b607b7b2dd9645d206e1b097e5e7c86bf`;
+the downloaded RPM's sha256 matches it exactly. Payload:
+`/usr/lib64/hypr-access/hypr-access-announcer.so` (57,824 bytes,
+sha256 `6faadc0e53acc49b86d4857fc13e495b84163cb75de46ebdb7bc39e2572d409a`,
+exporting pluginAPIVersion, pluginInit, pluginExit), plus README.md
+as %doc and the LICENSE. The SRPM was built locally from this spec +
+the GitHub archive (sha256
+`fe58934466860bb5343809ba7148df7e623ae34e0f8d31c279fb04263bd2cbb4`)
+because Sarah's route has no COPR credentials; submission went
+through Kate's copr-cli.
