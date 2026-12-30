@@ -1,6 +1,6 @@
 Name:           access-os-config-wm
 Version:        0.1.0
-Release:        12%{?dist}
+Release:        13%{?dist}
 Summary:        Access OS WM edition session configuration (greetd, MiracleWM and Hyprland defaults)
 
 # MIT: code/config and login.wav (Boo15mario's own recording).
@@ -16,6 +16,9 @@ BuildArch:      noarch
 # the COPR mock buildroot leaves it unexpanded (Release 7
 # build fix -- the same fix as waygreet Release 3).
 BuildRequires:  systemd-rpm-macros
+BuildRequires:  python3
+Requires:       python3
+Requires:       hypr-access-announcer
 
 %description
 System configuration files for the Access OS WM edition, from the
@@ -310,6 +313,15 @@ install -p -m 0755 wm-hyprland/usr/share/access-os/wm-hyprland/migrations/202612
 install -p -m 0755 wm-hyprland/usr/libexec/access-os-waytray-supervise \
     %{buildroot}%{_datadir}/%{name}/usr/libexec/access-os-waytray-supervise
 
+install -p -m 0755 wm-hyprland/usr/libexec/access-os-hypr-access-load \
+    %{buildroot}%{_datadir}/%{name}/usr/libexec/access-os-hypr-access-load
+
+install -p -m 0755 wm-hyprland/usr/share/access-os/wm-hyprland/migrations/2026123001-hypr-access-autostart.sh \
+    %{buildroot}%{_datadir}/%{name}/usr/share/access-os/wm-hyprland/migrations/2026123001-hypr-access-autostart.sh
+
+%check
+python3 tests/test-release13.py
+
 %post
 # Hardened placement (Hermes review findings #9 and #10).
 # Every file is installed to a temporary file in the destination
@@ -490,6 +502,10 @@ _aocwm_place %{_datadir}/%{name}/usr/share/access-os/wm-hyprland/migrations/2026
              /usr/share/access-os/wm-hyprland/migrations/2026122903-fix-waytray-relaunch.sh 0755
 _aocwm_place %{_datadir}/%{name}/usr/libexec/access-os-waytray-supervise \
              /usr/libexec/access-os-waytray-supervise 0755
+_aocwm_place %{_datadir}/%{name}/usr/libexec/access-os-hypr-access-load \
+             /usr/libexec/access-os-hypr-access-load 0755
+_aocwm_place %{_datadir}/%{name}/usr/share/access-os/wm-hyprland/migrations/2026123001-hypr-access-autostart.sh \
+             /usr/share/access-os/wm-hyprland/migrations/2026123001-hypr-access-autostart.sh 0755
 glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || :
 mkdir -p /etc/systemd/system/multi-user.target.wants || :
 _aocwm_link=/etc/systemd/system/multi-user.target.wants/access-os-shutdown-sound.service
@@ -585,6 +601,8 @@ if [ $1 -eq 0 ]; then
     rm -f /usr/share/access-os/wm-hyprland/migrations/2026122902-fix-autostart-login-sound.sh || :
     rm -f /usr/share/access-os/wm-hyprland/migrations/2026122903-fix-waytray-relaunch.sh || :
     rm -f /usr/libexec/access-os-waytray-supervise || :
+    rm -f /usr/libexec/access-os-hypr-access-load || :
+    rm -f /usr/share/access-os/wm-hyprland/migrations/2026123001-hypr-access-autostart.sh || :
     rm -f "$_aocwm_state" || :
     systemctl daemon-reload || :
 fi
@@ -648,7 +666,18 @@ exit 0
 %{_datadir}/%{name}/usr/share/access-os/wm-hyprland/migrations/2026122903-fix-waytray-relaunch.sh
 %{_datadir}/%{name}/usr/libexec/access-os-waytray-supervise
 
+%{_datadir}/%{name}/usr/libexec/access-os-hypr-access-load
+
+%{_datadir}/%{name}/usr/share/access-os/wm-hyprland/migrations/2026123001-hypr-access-autostart.sh
+
 %changelog
+* Wed Dec 30 2026 Boo15mario <alek@boo15mario.com> - 0.1.0-13
+- Start the packaged hypr-access announcer through idempotent, serialized
+  plugin IPC at Hyprland session start (defaults and skeleton).
+- Migration 2026123001 preserves custom content, backs up exact old bytes,
+  and leaves failed writes pending. GNOME and MiracleWM are unchanged.
+- Carry the complete Release12 enumeration forward, and explicitly install,
+  place, erase and own the new loader and Hyprland migration.
 * Tue Dec 29 2026 Boo15mario <alek@boo15mario.com> - 0.1.0-12
 - COPR recipe: enumerate, install, place and erase the supervisor
   and migrations 2026122901 (both trees), 2026122902 and 2026122903
