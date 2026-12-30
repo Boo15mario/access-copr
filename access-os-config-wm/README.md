@@ -1,7 +1,7 @@
 # access-os-config-wm 0.1.0-13 (COPR staging)
 
 Pinned source: https://github.com/Boo15mario/access-os-config at
-`d95a758f7773ba35601779eef4a289cdf322500e`.
+`9e36e2719112f3400c470c497c0fee7b7729d758`.
 
 This spec follows the upstream Fedora/COPR recipe, including its
 administrator-preserving placement scriptlets. It adds the missing per-file
@@ -22,7 +22,7 @@ Create the source archive from an authorized local upstream checkout:
 ```sh
 git -C /path/to/access-os-config archive --format=tar.gz \
   --prefix=access-os-config-wm-0.1.0/ \
-  d95a758f7773ba35601779eef4a289cdf322500e \
+  9e36e2719112f3400c470c497c0fee7b7729d758 \
   -o /path/to/access-copr/access-os-config-wm/access-os-config-wm-0.1.0.tar.gz
 cd /path/to/access-copr/access-os-config-wm
 make -f .copr/Makefile srpm outdir=/path/to/srpm-output

@@ -1,6 +1,6 @@
 {
-  "upstream_commit": "d95a758f7773ba35601779eef4a289cdf322500e",
-  "source_archive_sha256": "874c52ecee3d63f595894badb73749be70e6c42186d347ed0c99bbe644d169d7",
+  "upstream_commit": "9e36e2719112f3400c470c497c0fee7b7729d758",
+  "source_archive_sha256": "bf946e4a6b9f5553a060889dc752b097244681dfea2af3b590682ec4dd61387b",
   "archive_prefix": "access-os-config-wm-0.1.0/",
   "installed_and_enumerated_files": 53,
   "all_installed_files_enumerated": true,
@@ -14,7 +14,7 @@
       "placement_and_erase": true
     },
     "usr/share/access-os/wm-hyprland/migrations/2026123001-hypr-access-autostart.sh": {
-      "sha256": "37dda79279f007800f3adaf0f57a2417aca08e7aa2d7acce6c1c5fae453cdc4d",
+      "sha256": "45b7a5b1a53ee6d77ede969c474989bbce37a2d477e02d82751b0bf5a96f285a",
       "exact_source_bytes": true,
       "mode": "0755",
       "placement_and_erase": true
