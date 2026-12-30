@@ -1,8 +1,8 @@
 # Fedora port of upstream's packaging/obs/linda.spec.in (getlinda/linda).
-# 2026.3.1 and 20261223022650.b2a1749c are filled by the source-preparation step, the
+# 2026.3.1 and 20261229062010.ca81ee54b4 are filled by the source-preparation step, the
 # same way packaging/obs/prepare.py fills the OBS template: VERSION is the
 # Meson project version (2026.3.1 for the current fork HEAD) and SNAPSHOT is
-# the UTC commit time + short hash of Boo15mario/LNVDA HEAD.
+# the UTC commit time + short hash of getlinda/linda main.
 # 1.52.0 and 78 are filled at the same time from the
 # target release's pkg-config data (Fedora 45: espeak-ng 1.52.0, icu-uc
 # 78.3). The OBS template expands %%(pkg-config ...) while parsing, which
@@ -25,28 +25,24 @@
 #     and a plain note (no %%fdupes macro exists on Fedora; the dedupe is
 #     cosmetic and is not replicated).
 %define upstream_version 2026.3.1
-%define snapshot 20261223022650.b2a1749c
+%define snapshot 20261229062010.ca81ee54b4
 %define espeak_version 1.52.0
 %define icu_major 78
 %define private_dir %{_libdir}/linda/python
 %global __provides_exclude_from ^%{_libdir}/linda/.*
 
 Name:           linda
-Version:        %{upstream_version}
-Release:        0.1.git%{snapshot}%{?dist}
+Version:        %{upstream_version}+git%{snapshot}
+Release:        1%{?dist}
 Summary:        Linux screen reader based on NVDA
 License:        GPL-2.0-or-later
 URL:            https://github.com/getlinda/linda
 Source0:        linda-%{upstream_version}.tar.gz
-Source1:        vendor.tar.zst
 # Byte-identical copy of linux/keyd/linda-keyd.sysusers from the source
 # tree, kept as a Source so %%sysusers_create_package can embed it in the
 # %%pre scriptlet the documented Fedora way (the macro cats the file at
 # build time; a path relative to the source tree does not resolve there).
 Source2:        linda-keyd.sysusers
-BuildRequires:  cargo
-BuildRequires:  clang
-BuildRequires:  clang-devel
 BuildRequires:  cldr-emoji-annotation
 BuildRequires:  gcc-c++
 BuildRequires:  gettext
@@ -55,11 +51,16 @@ BuildRequires:  linda-python >= 4.3.2
 BuildRequires:  mathcat-for-c = 0.7.2
 BuildRequires:  meson >= 1.4
 BuildRequires:  ninja-build
+BuildRequires:  pkgconfig(dbus-1)
+BuildRequires:  pkgconfig(libevdev)
+BuildRequires:  pkgconfig(gio-unix-2.0)
+BuildRequires:  pkgconfig(glib-2.0)
+BuildRequires:  pkgconfig(nlohmann_json)
 BuildRequires:  pkgconfig(atspi-2)
 BuildRequires:  pkgconfig(espeak-ng)
 BuildRequires:  pkgconfig(icu-uc)
 BuildRequires:  pkgconfig(liblouis)
-BuildRequires:  pkgconfig(libpipewire-0.3)
+BuildRequires:  pkgconfig(libpipewire-0.3) >= 0.3.50
 BuildRequires:  python3-devel
 BuildRequires:  python3-louis
 BuildRequires:  python3-markdown
@@ -76,7 +77,6 @@ BuildRequires:  python3-requests
 # module ships in linda-python's private bundle instead.
 BuildRequires:  python3-url-normalize
 BuildRequires:  python3-xkbcommon
-BuildRequires:  rust
 BuildRequires:  systemd-rpm-macros
 # Runtime typelibs, also wanted present for the build's checks.
 BuildRequires:  at-spi2-core
@@ -111,7 +111,7 @@ Recommends:     python3-pywayland
 %description
 Linda reads the Linux desktop with speech and braille. It uses AT-SPI,
 PipeWire and the Python interpreter shipped by the distribution. This
-package is built from the LNVDA fork (Boo15mario/LNVDA) for Access OS.
+package is built from an upstream getlinda/linda snapshot for Access OS.
 
 %package keyd
 Summary:        Keyboard capture service for Linda on Wayland
@@ -125,15 +125,14 @@ System service providing keyboard access to the screen reader in the
 active session. It is needed on Wayland and optional on X11.
 
 %prep
-%setup -q -n linda-%{upstream_version} -a 1
+%setup -q -n linda-%{upstream_version}
 
 %build
-export CARGO_BUILD_JOBS=%{_smp_build_ncpus}
 export CXXFLAGS="%{optflags}"
 meson setup build --prefix=%{_prefix} --libdir=%{_libdir} --libexecdir=%{_libexecdir} \
     -Dpython=%{__python3} -Dprivate_modules=%{private_dir} \
     -Despeak_data=%{_datadir}/espeak-ng-data \
-    -Dkeyd_service=true -Dcargo_vendor_dir="$PWD/vendor"
+    -Dkeyd_service=true
 meson compile -C build -j %{_smp_build_ncpus}
 
 %install
@@ -200,6 +199,11 @@ test -s %{buildroot}%{_datadir}/doc/linda/en/userGuide.html
 %{_datadir}/gdm/greeter/autostart/linda-gdm.desktop
 %{_datadir}/polkit-1/actions/io.github.mudb0y.linda.gdm.policy
 
+%{_userunitdir}/linda-plasma.service
+%{_userunitdir}/linda-plasma-orca.service
+%dir %{_userunitdir}/plasma-login-wayland.target.d
+%{_userunitdir}/plasma-login-wayland.target.d/50-linda.conf
+
 %files keyd
 %license copying.txt
 %{_libexecdir}/linda
@@ -210,6 +214,13 @@ test -s %{buildroot}%{_datadir}/doc/linda/en/userGuide.html
 %{_datadir}/selinux/packages/linda-keyd.cil
 
 %changelog
+* Wed Dec 30 2026 Boo15mario - 2026.3.1+git20261229062010.ca81ee54b4-1
+- Pull getlinda/linda ca81ee54b4737e2980b9e3a72fbac009a71bd1a2.
+- Build the rewritten native engine and keyboard service in C++ against
+  system libraries; remove Rust, clang and the cargo vendor source.
+- Include Plasma Login Manager units/drop-in and LightDM templates.
+- Match the OBS snapshot Version; retain wxPython 4.3.2 / MathCAT 0.7.2.
+
 * Wed Dec 23 2026 Boo15mario
 - Fedora port of the upstream OBS recipe: screen reader and the optional
   keyboard service, built from the LNVDA fork for Access OS.

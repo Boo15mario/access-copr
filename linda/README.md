@@ -1,59 +1,65 @@
-# linda — COPR packaging for Access OS
+# linda — Fedora packaging for Access OS
 
-Packaging record for the `linda` RPM (with the `linda-keyd`
-subpackage) in the COPR project
-[boo15mario/access-os](https://copr.fedorainfracloud.org/coprs/boo15mario/access-os/),
-built for `fedora-45-x86_64`.
+Recipe for the `linda` screen reader and `linda-keyd` keyboard service,
+targeting `fedora-45-x86_64`. Upstream: https://github.com/getlinda/linda,
+GPL-2.0-or-later.
 
-- Package: **linda 2026.3.1-0.1.git20261223022650.b2a1749c.fc45** (x86_64)
-- Upstream: https://github.com/getlinda/linda — LNVDA ("Linux
-  Non-visual Desktop Access"), an NVDA-based screen reader for
-  Linux. Packaged from the fork Boo15mario/LNVDA at commit
-  b2a1749ce8. GPL-2.0-or-later.
-- Design: the Fedora port of upstream's own `packaging/obs/`
-  recipe (Meson build against Fedora system libraries; no Nix
-  closure is bundled — the flake is upstream's dev environment
-  only). The interpreter is Fedora 45's system python3 (3.15),
-  the interpreter Fedora's python3-louis is built for. The Rust
-  vbuf engine builds offline from the vendored crates in
-  Source1. The Wine bridge and the openevv driver are excluded,
-  as in the OBS recipe. Companion packages: `linda-python`
-  (private wxPython 4.3.2 bundle) and `mathcat-for-c`, in their
-  own folders here. Distro espeak-ng is used unpatched; upstream
-  calls the system library "unproven" (its Nix build carries a
-  downstream patch).
+- Snapshot: **2026.3.1+git20261229062010.ca81ee54b4-1.fc45**.
+- Commit: `ca81ee54b4737e2980b9e3a72fbac009a71bd1a2`,
+  2026-12-29 06:20:10 UTC. This is upstream main, not a tagged release.
+- Version uses the same `base+git<UTC timestamp>.<10-character hash>`
+  scheme as OBS; the former Fedora git snapshot Release moves into
+  Version, with Fedora Release starting at `1%{?dist}`.
+- Meson builds the rewritten C++ native engine and keyboard service
+  against Fedora system libraries, with no Nix closure, Rust toolchain,
+  cargo vendor archive, or network source download during the build.
+- Interpreter: Fedora 45 system Python 3.15, matching python3-louis.
+  Unchanged companions: `linda-python >= 4.3.2` (private wxPython bundle)
+  and `mathcat-for-c = 0.7.2`. Their recipes are not part of this update.
+- The optional Wine bridge and openevv driver remain excluded as in OBS.
+  GDM, Plasma Login Manager user units/drop-in, and LightDM configuration
+  templates are included. LightDM templates are not enabled automatically.
+- Distro eSpeak NG 1.52.0 is used unpatched; upstream calls the system
+  library unproven. ICU ABI remains 78. Verified target pkg-config values
+  are eSpeak 1.52.0 and ICU 78.3.
 
 ## Sources
 
-The spec (`linda.spec`, with the version, snapshot, eSpeak and
-ICU pins already filled by the source-preparation step) and
-`linda-keyd.sysusers` live in this folder. Two sources are
-binary and are **not committed to this repo**; they sit next to
-the spec in the local packaging workspace and are recorded
-here:
+`linda.spec` and the unchanged `linda-keyd.sysusers` are tracked here.
+The binary source archive is not committed:
 
-| Source | sha256 |
-|---|---|
-| linda-2026.3.1.tar.gz (meson dist of Boo15mario/LNVDA @ b2a1749ce8, 71,881,709 bytes) | 2db2d37c514f20252df21e94880c6deedce305e98acee9b85e4a8090350575ad |
-| vendor.tar.zst (cargo vendor of the vbuf engine crates, 11,242,485 bytes) | ae738f09a964cd5decb6dc51abf8e4d854fcecb86b9a6e2e61dfd351c66d6d81 |
+| Source | Bytes | SHA256 |
+|---|---:|---|
+| linda-2026.3.1.tar.gz | 72500682 | 278cec18fa1b85af76138f38ef337aa4f9c2072186487565d790364ac8043992 |
 
-Both are produced by the `packaging/obs/prepare.py` flow in the
-upstream tree.
+The source is `git archive --prefix=linda-2026.3.1/` of the exact commit
+above, with `user_docs-built` added from upstream `tools/build-artifacts
+--doc-languages all` after it completed (93 documents). It is compressed
+with `gzip -n`. There is no vendor.tar.zst: upstream removed Rust from
+these native components. `linda-keyd.sysusers` matches the upstream file.
 
-## How the COPR build is produced
+## Build and submission
 
-The SRPM is built locally, sanity-built in a Fedora 45 mock
-clean chroot (BuildRequires from the Fedora repos plus the
-locally built `linda-python` and `mathcat-for-c` RPMs), and
-install-tested in a pristine Fedora 45 guest (306-package dnf
-transaction; the `linda-keyd` sysusers scriptlet creates its
-user; `linda --help` exits 0; rpmlint: 0 errors). It is then
-submitted with:
+Place the archive next to the spec, then run the `.copr/Makefile` SRPM
+entry point, or:
 
 ```
-copr-cli build -r fedora-45-x86_64 boo15mario/access-os linda-2026.3.1-0.1.git20261223022650.b2a1749c.fc45.src.rpm
+rpmbuild -bs --define "_sourcedir $PWD" --define "_srcrpmdir $PWD" linda.spec
+mock -r fedora-45-x86_64 --addrepo file:///home/builder/linda-deps \
+  --rebuild linda-2026.3.1+git20261229062010.ca81ee54b4-1.fc45.src.rpm \
+  --resultdir /home/builder/linda-snapshot/mock-ca81ee54b4-1
 ```
 
-The `.copr/Makefile` in this folder provides the equivalent
-make_srpm entry point; an SCM build from this repo alone would
-still need the two tarballs placed next to the spec first.
+The local dependency repository contains the existing Fedora 45
+`linda-python-4.3.2-1` and `mathcat-for-c-0.7.2-1` binary RPMs.
+SRPM publication/COPR submission is a separate coordinator action;
+this recipe update does not submit a COPR build.
+## Verification of this snapshot
+
+The exact staged SRPM passed a clean Fedora 45 mock rebuild (exit 0,
+17 minutes 24 seconds). Both selected Meson suites passed: application
+resources and staged installation, 2 OK / 0 failures. The staged isolated
+Python launcher `--help` and the MathCAT, CLDR, Afrikaans locale and
+English user-guide checks passed. RPM payload queries confirmed the
+launcher, keyd helper, Plasma units and LightDM templates. This is build
+and payload verification, not a fresh desktop/session integration test.
